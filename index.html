@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مسابقۃ الحدیث | Hadith Competition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1e3a8a; /* Deep Blue */
+            --secondary-color: #f8fafc; /* Soft Gray */
+            --accent-color: #d4af37; /* Vibrant Gold */
+            --text-color: #1f2937; /* Dark Gray */
+            --white-color: #ffffff;
+            --shadow-color: rgba(0, 0, 0, 0.15);
+            --highlight-color: #3b82f6; /* Bright Blue for selected circles */
+            --font-arabic: 'Amiri', serif;
+            --font-urdu: 'Noto Naskh Arabic', serif;
+            --font-english: 'Poppins', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-arabic);
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.8;
+            text-align: right;
+            font-size: 16px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, var(--white-color), #e5e7eb);
+            border-radius: 20px;
+            box-shadow: 0 8px 25px var(--shadow-color);
+        }
+
+        header h1 {
+            color: var(--primary-color);
+            font-size: 3em;
+            margin: 0;
+            font-weight: 700;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        header p {
+            font-family: var(--font-english);
+            font-size: 1.5em;
+            color: var(--text-color);
+            margin: 10px 0 0;
+        }
+
+        /* Filters Section */
+        .filters {
+            background: var(--white-color);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 25px var(--shadow-color);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .filters h2 {
+            font-size: 1.6em;
+            color: var(--primary-color);
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .hadith-selection {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: flex-start;
+        }
+
+        .hadith-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--secondary-color);
+            border: 2px solid var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1em;
+            font-weight: 600;
+            color: var(--primary-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .hadith-circle.selected {
+            background-color: var(--highlight-color);
+            color: var(--white-color);
+            border-color: var(--highlight-color);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+
+        .hadith-circle:hover {
+            background-color: var(--highlight-color);
+            color: var(--white-color);
+            transform: scale(1.1);
+        }
+
+        .select-all-btn {
+            background-color: var(--primary-color);
+            color: var(--white-color);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .select-all-btn:hover {
+            background-color: var(--highlight-color);
+            transform: scale(1.05);
+        }
+
+        .select-all-btn.deselect {
+            background-color: #dc2626; /* Red for deselect */
+        }
+
+        .select-all-btn.deselect:hover {
+            background-color: #b91c1c;
+        }
+
+        .hadees-card {
+            background: var(--white-color);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px var(--shadow-color);
+            border-right: 6px solid var(--primary-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: none;
+        }
+
+        .hadees-card.visible {
+            display: block;
+        }
+
+        .hadees-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 12px 35px var(--shadow-color);
+        }
+
+        .hadees-number {
+            background: linear-gradient(45deg, var(--primary-color), var(--highlight-color));
+            color: var(--white-color);
+            display: inline-block;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        .arabic-text {
+            font-family: var(--font-arabic);
+            font-size: 1.9em;
+            font-weight: 400;
+            margin-bottom: 20px;
+            line-height: 2.5;
+            color: #2d3748;
+        }
+
+        .narrator {
+            font-size: 1.2em;
+            color: #4b5563;
+            text-align: left;
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+
+        .translation-controls {
+            margin-top: 25px;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 25px;
+            display: flex;
+            gap: 12px;
+            justify-content: flex-start;
+        }
+
+        .translation-btn {
+            background: var(--accent-color);
+            color: var(--white-color);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 1.1em;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .translation-btn:hover {
+            background: #c39b2e;
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .translation {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f1f5f9;
+            border-right: 4px solid var(--accent-color);
+            border-radius: 12px;
+            transition: opacity 0.3s ease;
+        }
+
+        .translation.urdu {
+            font-family: var(--font-urdu);
+            font-size: 1.3em;
+            line-height: 2.1;
+        }
+
+        .translation.english {
+            font-family: var(--font-english);
+            text-align: left;
+            direction: ltr;
+            font-size: 1.2em;
+            line-height: 1.9;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+                font-size: 15px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            header {
+                padding: 20px;
+            }
+
+            header h1 {
+                font-size: 2.2em;
+            }
+
+            header p {
+                font-size: 1.3em;
+            }
+
+            .filters {
+                padding: 20px;
+            }
+
+            .hadith-circle {
+                width: 35px;
+                height: 35px;
+                font-size: 0.9em;
+            }
+
+            .hadees-card {
+                padding: 20px;
+                margin-bottom: 20px;
+            }
+
+            .arabic-text {
+                font-size: 1.6em;
+                line-height: 2.3;
+            }
+
+            .translation.urdu {
+                font-size: 1.2em;
+            }
+
+            .translation.english {
+                font-size: 1.1em;
+            }
+
+            .translation-controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hadith-selection {
+                gap: 10px;
+            }
+
+            .hadith-circle {
+                width: 32px;
+                height: 32px;
+                font-size: 0.85em;
+            }
+
+            .select-all-btn {
+                padding: 8px 16px;
+                font-size: 0.95em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>مسابقۃ الحدیث</h1>
+            <p>Hadith Competition</p>
+        </header>
+
+        <!-- Filters Section -->
+        <div class="filters">
+            <h2>حدیث منتخب کریں</h2>
+            <div class="hadith-selection">
+                <button class="select-all-btn" id="select-all">تمام منتخب کریں</button>
+                <div class="hadith-circle selected" data-id="1">1</div>
+                <div class="hadith-circle selected" data-id="2">2</div>
+                <div class="hadith-circle selected" data-id="3">3</div>
+                <div class="hadith-circle selected" data-id="4">4</div>
+                <div class="hadith-circle selected" data-id="5">5</div>
+                <div class="hadith-circle selected" data-id="6">6</div>
+                <div class="hadith-circle selected" data-id="7">7</div>
+                <div class="hadith-circle selected" data-id="8">8</div>
+                <div class="hadith-circle selected" data-id="9">9</div>
+                <div class="hadith-circle selected" data-id="10">10</div>
+                <div class="hadith-circle selected" data-id="11">11</div>
+                <div class="hadith-circle selected" data-id="12">12</div>
+                <div class="hadith-circle selected" data-id="13">13</div>
+                <div class="hadith-circle selected" data-id="14">14</div>
+                <div class="hadith-circle selected" data-id="15">15</div>
+            </div>
+        </div>
+
+        <div class="hadees-card visible" id="hadees-1">
+            <div class="hadees-number">حدیث نمبر 1</div>
+            <p class="arabic-text">عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللهُ عَنْهُ، قَالَ: قَالَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: (( إِنَّمَا بُعِثْتُ لِأُتَمِّمَ صَالِحَ الْأَخْلَاقِ )).</p>
+            <p class="narrator">رَوَاهُ أَحْمَد</p>
+            <div class="translation-controls">
+                <button class="translation-btn" onclick="toggleTranslation(1, 'urdu')">اردو ترجمہ</button>
+                <button class="translation-btn" onclick="toggleTranslation(1, 'english')">English Translation</button>
+            </div>
+            <div class="translation urdu">حضرت ابوہریرہ رضی اللہ عنہ سے روایت ہے کہ رسول اللہ صلی اللہ علیہ وسلم نے فرمایا: "مجھے بہترین اخلاق کی تکمیل ہی کے لیے بھیجا گیا ہے۔"</div>
+            <div class="translation english">Narrated by Abu Hurairah (may Allah be pleased with him): The Messenger of Allah (peace be upon him) said, "I was sent only to perfect the best of character."</div>
+        </div>
+        
+        <div class="hadees-card visible" id="hadees-2">
+            <div class="hadees-number">حدیث نمبر 2</div>
+            <p class="arabic-text">عَنْ أَنَسِ بْنِ مَالِكٍ رَضِيَ اللهُ عَنْهُ قَالَ، قَالَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: (( لَا يُؤْمِنُ أَحَدُكُمْ، حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ )).</p>
+            <p class="narrator">رَوَاهُ الْبُخَارِي</p>
+            <div class="translation-controls">
+                <button class="translation-btn" onclick="toggleTranslation(2, 'urdu')">اردو ترجمہ</button>
+                <button class="translation-btn" onclick="toggleTranslation(2, 'english')">English Translation</button>
+            </div>
+            <div class="translation urdu">حضرت انس بن مالک رضی اللہ عنہ سے روایت ہے کہ رسول اللہ صلی اللہ علیہ وسلم نے فرمایا: "تم میں سے کوئی شخص اس وقت تک (کامل) مومن نہیں ہو سکتا جب تک کہ وہ اپنے بھائی کے لیے وہی پسند نہ کرے جو اپنے لیے پسند کرتا ہے۔"</div>
+            <div class="translation english">Narrated by Anas bin Malik (may Allah be pleased with him): The Messenger of Allah (peace be upon him) said, "None of you will have faith until he loves for his brother what he loves for himself."</div>
+        </div>
+
+        <div class="hadees-card visible" id="hadees-3">
+            <div class="hadees-number">حدیث نمبر 3</div>
+            <p class="arabic-text">عَنْ عَبْدِ اللهِ بْنِ مَسْعُودٍ رَضِيَ اللهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: (( لَا يَدْخُلُ الْجَنَّةَ مَنْ كَانَ فِي قَلْبِهِ مِثْقَالُ ذَرَّةٍ مِنْ كِبْرٍ )).</p>
+            <p class="narrator">رَوَاهُ مُسْلِم</p>
+            <div class="translation-controls">
+                <button class="translation-btn" onclick="toggleTranslation(3, 'urdu')">اردو ترجمہ</button>
+                <button class="translation-btn" onclick="toggleTranslation(3, 'english')">English Translation</button>
+            </div>
+            <div class="translation urdu">حضرت عبداللہ بن مسعود رضی اللہ عنہ سے روایت ہے کہ رسول اللہ صلی اللہ علیہ وسلم نے فرمایا: "وہ شخص جنت میں داخل نہیں ہوگا جس کے دل میں ذرہ برابر بھی تکبر ہوگا۔"</div>
+            <div class="translation english">Narrated by Abdullah bin Mas'ud (may Allah be pleased with him): The Messenger of Allah (peace be upon him) said, "He will not enter Paradise who has an atom's weight of pride in his heart."</div>
+        </div>
+
+        <div class="hadees-card visible" id="hadees-4">
+            <div class="hadees-number">حدیث نمبر 4</div>
+            <p class="arabic-text">عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: (( الْمُؤْمِنُ الْقَوِيُّ خَيْرٌ وَأَحَبُّ إِلَى اللهِ مِنَ الْمُؤْمِنِ الضَّعِيفِ، وَفِي كُلٍّ خَيْرٌ. احْرِصْ عَلَى مَا يَنْفَعُكَ، وَاسْتَعِنْ بِاللهِ وَلَا تَعْجِزْ، وَإِنْ أَصَابَكَ شَيْءٌ، فَلَا تَقُلْ: لَوْ أَنِّي فَعَلْتُ كَانَ كَذَا وَكَذَا، وَلَكِنْ قُلْ: قَدَّرُ اللهِ وَمَا شَاءَ فَعَلَ؛ فَإِنَّ (لَوْ) تَفْتَحُ عَمَلَ الشَّيْطَانِ )).</p>
+            <p class="narrator">رَوَاهُ مُسْلِم</p>
+            <div class="translation-controls">
+                <button class="translation-btn" onclick="toggleTranslation(4, 'urdu')">اردو ترجمہ</button>
+                <button class="translation-btn" onclick="toggleTranslation(4, 'english')">English Translation</button>
+            </div>
+            <div class="translation urdu">حضرت ابوہریرہ رضی اللہ عنہ سے روایت ہے کہ رسول اللہ صلی اللہ علیہ وسلم نے فرمایا: "طاقتور مومن، کمزور مومن سے بہتر اور اللہ کو زیادہ محبوب ہے، اور ہر ایک میں بھلائی ہے۔ جو چیز تمہیں نفع دے اس کی حرص کرو اور اللہ سے مدد مانگو اور عاجز نہ بنو۔ اگر تمہیں کوئی مصیبت پہنچے تو یہ نہ کہو: 'اگر میں ایسا کر لیتا تو ایسا ہو جاتا'، بلکہ کہو: 'یہ اللہ کی تقدیر ہے اور اس نے جو چاہا کیا۔' کیونکہ 'اگر' (کا لفظ) شیطان کے کام کا دروازہ کھولتا ہے۔"</div>
+            <div class="translation english">Narrated by Abu Hurairah (may Allah be pleased with him): The Messenger of Allah (peace be upon him) said, "The strong believer is better and more beloved to Allah than the weak believer, although there is good in both. Strive for that which will benefit you, seek the help of Allah, and do not feel helpless. If anything befalls you, do not say, 'If only I had done such and such,' but rather say, 'Allah has decreed and what He willed He did.' For 'if only' opens the door to the work of Satan."</div>
+        </div>
+
+        <div class="hadees-card visible" id="hadees-5">
+            <div class="hadees-number">حدیث نمبر 5</div>
+            <p class="arabic-text">عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللَّهُ عَنْهُ، عَنِ النَّبِيِّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ قَالَ: (( سَبْعَةٌ يُظِلُّهُمُ اللَّهُ فِي ظِلِّهِ، يَوْمَ لَا ظِلَّ إِلَّا ظِلُّهُ: الْإِمَامُ الْعَادِلُ، وَشَابٌّ نَشَأَ فِي عِبَادَةِ رَبِّهِ، وَرَجُلٌ قَلْبُهُ مُعَلَّقٌ فِي الْمَسَاجِدِ، وَرَجُلَانِ تَحَابَّا فِي اللهِ اجْتَمَعَا عَلَيْهِ وَتَفَرَّقَا عَلَيْهِ، وَرَجُلٌ طَلَبَتْهُ امْرَأَةٌ ذَاتُ مَنْصِبٍ وَجَمَالٍ، فَقَالَ: إِنِّي أَخَافُ اللَّهَ، وَرَجُلٌ تَصَدَّقَ، أَخْفَى حَتَّى لَا تَعْلَمَ شِمَالُهُ مَا تُنْفِقُ يَمِينُهُ، وَرَجُلٌ ذَكَرَ اللَّهَ خَالِيًا فَفَاضَتْ عَيْنَاهُ )).</p>
+            <p class="narrator">رَوَاهُ الْبُخَارِي</p>
+            <div class="translation-controls">
+                <button class="translation-btn" onclick="toggleTranslation(5, 'urdu')">اردو ترجمہ</button>
+                <button class="translation-btn" onclick="toggleTranslation(5, 'english')">English Translation</button>
+            </div>
+            <div class="translation urdu">حضرت ابوہریرہ رضی اللہ عنہ سے روایت ہے کہ نبی صلی اللہ علیہ وسلم نے فرمایا: "سات قسم کے لوگ ہیں جنہیں اللہ اس دن اپنے سائے میں جگہ دے گا جس دن اس کے سائے کے سوا کوئی سایہ نہ ہوگا: (۱) انصاف کرنے والا حکمران، (۲) وہ نوجوان جو اپنے رب کی عبادت میں پروان چڑھا، (۳) وہ شخص جس کا دل مسجدوں میں اٹکا رہتا ہے، (۴) وہ دو شخص جو اللہ کے لیے ایک دوسرے سے محبت کرتے ہیں، اسی پر اکٹھے ہوتے ہیں اور اسی پر جدا ہوتے ہیں، (۵) وہ شخص جسے کوئی منصب اور جمال والی عورت (برائی کی) دعوت دے اور وہ کہہ دے: 'میں اللہ سے ڈرتا ہوں'، (۶) وہ شخص جو اس طرح چھپا کر صدقہ کرے کہ اس کے بائیں ہاتھ کو بھی خبر نہ ہو کہ اس کے دائیں ہاتھ نے کیا خرچ کیا، اور (۷) وہ شخص جو تنہائی میں اللہ کو یاد کرے اور اس کی آنکھیں (آنسوؤں سے) بہہ پڑیں۔"</div>
+            <div class="translation english">Narrated by Abu Hurairah (may Allah be pleased with him): The Prophet (peace be upon him) said, "There are seven whom Allah will shade in His Shade on the Day when there is no shade except His Shade: a just ruler; a youth who has grown up in the worship of his Lord; a man whose heart is attached to the mosques; two men who love each other for Allah's sake, meeting for that and parting upon that; a man who is called by a woman of position and beauty but says, 'I fear Allah'; a man who gives in charity and hides it such that his left hand does not know what his right hand has given; and a man who remembers Allah in private and his eyes are flooded with tears."</div>
+        </div>
+
+        <div class="hadees-card visible" id="hadees-6">
+            <div class="hadees-number">حدیث نمبر 6</div>
+            <p class="arabic-text">عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: (( مَنْ كَانَ يُؤْمِنُ بِاللهِ وَالْيَوْمِ الْآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ، وَمَنْ كَانَ يُؤْمِنُ بِاللهِ وَالْيَوْمِ الْآخِرِ فَلْيُكْرِمْ جَارَهُ، وَمَنْ كَانَ يُؤْمِنُ بِاللهِ وَالْيَوْمِ الْآخِرِ فَلْيُكْرِمْ ضَيْفَهُ )).</p>
+            <p class="narrator">رَوَاهُ الْبُخَارِي</p>
+            <div class="translation-controls">
+                <button class="translation-btn" onclick="toggleTranslation(6, 'urdu')">اردو ترجمہ</button>
+                <button class="translation-btn" onclick="toggleTranslation(6, 'english')">English Translation</button>
+            </div>
+            <div class="translation urdu">حضرت ابوہریرہ رضی اللہ عنہ سے روایت ہے کہ رسول اللہ صلی اللہ علیہ وسلم نے فرمایا: "جو شخص اللہ اور آخرت کے دن پر ایمان رکھتا ہے، اسے چاہیے کہ اچھی بات کہے یا خاموش رہے۔ اور جو شخص اللہ اور آخرت کے دن پر ایمان رکھتا ہے، اسے چاہیے کہ اپنے پڑوسی کی عزت کرے۔ اور جو شخص اللہ اور آخرت کے دن پر ایمان رکھتا ہے، اسے چاہیے کہ اپنے مہمان کی عزت کرے۔"</div>
+            <div class="translation english">Narrated by Abu Hurairah (may Allah be pleased with him): The Messenger of Allah (peace be upon him) said, "Whoever believes in Allah and the Last Day should speak a good word or remain silent. And whoever believes in Allah and the Last Day should show hospitality to his neighbor. And whoever believes in Allah and the Last Day should show hospitality to his guest."</div>
+        </div>
+        
+        <div class="hadees-card visible" id="hadees-7">
+            <div class="hadees-number">حدیث نمبر 7</div>
+            <p class="arabic-text">عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللهُ عَنْهُ قَالَ: قَبَّلَ رَسُولُ اللَّهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ الْحَسَنَ بْنَ عَلِيٍّ وَعِنْدَهُ الْأَقْرَعُ بْنُ حَابِسٍ التَّمِيمِيُّ جَالِسًا، فَقَالَ الْأَقْرَعُ: إِنَّ لِي عَشَرَةً مِنَ الْوَلَدِ مَا قَبَّلْتُ مِنْهُمْ أَحَدًا، فَنَظَرَ إِلَيْهِ رَسُولُ اللَّهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ ثُمَّ قَالَ: (( مَنْ لَا يَرْحَمُ لَا يُرْحَمُ )).</p>
+            <p class="narrator">رَوَاهُ الْبُخَارِي</p>
+            <div class="translation-controls">
+                <button class="translation-btn" onclick="toggleTranslation(7, 'urdu')">اردو ترجمہ</button>
+                <button class="translation-btn" onclick="toggleTranslation(7, 'english')">English Translation</button>
+            </div>
+            <div class="translation urdu">حضرت ابوہریرہ رضی اللہ عنہ سے روایت ہے کہ رسول اللہ صلی اللہ علیہ وسلم نے حضرت حسن بن علی رضی اللہ عنہما کو بوسہ دیا، اس وقت آپ کے پاس اقرع بن حابس تمیمی بیٹھے ہوئے تھے۔ اقرع نے کہا: "میرے دس بیٹے ہیں، میں نے ان میں سے کسی کو کبھی نہیں چوما۔" رسول اللہ صلی اللہ علیہ وسلم نے ان کی طرف دیکھا اور فرمایا: "جو رحم نہیں کرتا، اس پر رحم نہیں کیا جاتا۔"</div>
+            <div class="translation english">Narrated by Abu Hurairah (may Allah be pleased with him): The Messenger of Allah (peace be upon him) kissed Al-Hasan bin `Ali while Al-Aqra` bin Habis At-Tamimi was sitting with him. Al-Aqra` said, "I have ten children and I have never kissed any of them." The Messenger of Allah cast a look at him and said, "Whoever is not merciful to others will not be treated mercifully."</div>
+        </div>
+        
+        <div class="hadees-card visible" id="hadees-8">
+            <div class="hadees-number">حدیث نمبر 8</div>
+            <p class="arabic-text">عَنْ عَبْدِ اللهِ بْنِ عَمْرٍو رَضِيَ اللهُ عَنْهُمَا، أَنَّ النَّبِيَّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ قَالَ: (( أَرْبَعٌ مَنْ كُنَّ فِيهِ كَانَ مُنَافِقًا خَالِصًا، وَمَنْ كَانَتْ فِيهِ خَصْلَةٌ مِنْهُنَّ كَانَتْ فِيهِ خَصْلَةٌ مِنَ النِّفَاقِ حَتَّى يَدَعَهَا: إِذَا اؤْتُمِنَ خَانَ، وَإِذَا حَدَّثَ كَذَبَ، وَإِذَا عَاهَدَ غَدَرَ، وَإِذَا خَاصَمَ فَجَرَ )).</p>
+            <p class="narrator">رَوَاهُ الْبُخَارِي</p>
+            <div class="translation-controls">
+                <button class="translation-btn" onclick="toggleTranslation(8, 'urdu')">اردو ترجمہ</button>
+                <button class="translation-btn" onclick="toggleTranslation(8, 'english')">English Translation</button>
+            </div>
+            <div class="translation urdu">حضرت عبداللہ بن عمرو رضی اللہ عنہما سے روایت ہے کہ نبی صلی اللہ علیہ وسلم نے فرمایا: "چار خصلتیں ایسی ہیں کہ جس شخص میں وہ ہوں گی وہ خالص منافق ہوگا، اور جس میں ان میں سے ایک خصلت ہوگی، اس میں نفاق کی ایک خصلت ہوگی یہاں تک کہ وہ اسے چھوڑ دے: (۱) جب اس کے پاس امانت رکھی جائے تو خیانت کرے، (۲) جب بات کرے تو جھوٹ بولے، (۳) جب وعدہ کرے تو وعدہ خلافی کرے، اور (۴) جب جھگڑا کرے تو گالی گلوچ پر اتر آئے۔"</div>
+            <div class="translation english">Narrated by 'Abdullah bin 'Amr (may Allah be pleased with them): The Prophet (peace be upon him) said, "Four characteristics are such that whoever has them is a pure hypocrite, and whoever has one of them has a characteristic of hypocrisy until he gives it up: when he is entrusted, he betrays; when he speaks, he lies; when he makes a covenant, he is treacherous; and when he quarrels, he behaves in a very insulting manner."</div>
+        </div>
+        
+        <div class="hadees-card visible" id="hadees-9">
+            <div class="hadees-number">حدیث نمبر 9</div>
+            <p class="arabic-text">عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: (( مَنْ نَفَّسَ عَنْ مُؤْمِنٍ كُرْبَةً مِنْ كُرَبِ الدُّنْيَا، نَفَّسَ اللَّهُ عَنْهُ كُرْبَةً مِنْ كُرَبِ يَوْمِ الْقِيَامَةِ، وَمَنْ يَسَّرَ عَلَى مُعْسِرٍ، يَسَّرَ اللَّهُ عَلَيْهِ فِي الدُّنْيَا وَالْآخِرَةِ، وَمَنْ سَتَرَ مُسْلِمًا، سَتَرَهُ اللَّهُ فِي الدُّنْيَا وَالْآخِرَةِ، وَاللَّهُ فِي عَوْنِ الْعَبْدِ مَا كَانَ الْعَبْدُ فِي عَوْنِ أَخِيهِ...)).</p>
+            <p class="narrator">رَوَاهُ مُسْلِم</p>
+            <div class="translation-controls">
+                <button class="translation-btn" onclick="toggleTranslation(9, 'urdu')">اردو ترجمہ</button>
+                <button class="translation-btn" onclick="toggleTranslation(9, 'english')">English Translation</button>
+            </div>
+            <div class="translation urdu">حضرت ابوہریرہ رضی اللہ عنہ سے روایت ہے کہ رسول اللہ صلی اللہ علیہ وسلم نے فرمایا: "جس نے کسی مومن سے دنیا کی سختیوں میں سے کوئی سختی دور کی، اللہ اس سے قیامت کی سختیوں میں سے کوئی سختی دور فرمائے گا۔ جس نے کسی تنگ دست کے لیے آسانی پیدا کی، اللہ اس کے لیے دنیا اور آخرت میں آسانی پیدا فرمائے گا۔ جس نے کسی مسلمان کی پردہ پوشی کی، اللہ دنیا اور آخرت میں اس کی پردہ پوشی فرمائے گا۔ اور اللہ بندے کی مدد میں رہتا ہے جب تک بندہ اپنے بھائی کی مدد میں رہتا ہے۔"</div>
+            <div class="translation english">Narrated by Abu Hurairah (may Allah be pleased with him): The Messenger of Allah (peace be upon him) said, "Whoever relieves a believer's distress of the distressful aspects of this world, Allah will rescue him from a difficulty of the difficulties of the Day of Resurrection. Whoever alleviates [the situation of] one in dire straits who cannot pay his debt, Allah will alleviate his lot in both this world and in the Hereafter. Whoever conceals [the faults of] a Muslim, Allah will conceal [his faults] in this life and the Hereafter. Allah is helping the servant as long as the servant is helping his brother..."</div>
+        </div>
+
+        <div class="hadees-card visible" id="hadees-10">
+            <div class="hadees-number">حدیث نمبر 10</div>
+            <p class="arabic-text">عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: (( إِنَّ اللهَ تَعَالَى قَالَ: مَنْ عَادَى لِي وَلِيًّا فَقَدْ آذَنْتُهُ بِالْحَرْبِ...)).</p>
+            <p class="narrator">رَوَاهُ الْبُخَارِي</p>
+            <div class="translation-controls">
+                <button class="translation-btn" onclick="toggleTranslation(10, 'urdu')">اردو ترجمہ</button>
+                <button class="translation-btn" onclick="toggleTranslation(10, 'english')">English Translation</button>
+            </div>
+            <div class="translation urdu">حضرت ابوہریرہ رضی اللہ عنہ سے روایت ہے کہ رسول اللہ صلی اللہ علیہ وسلم نے فرمایا: "اللہ تعالیٰ فرماتا ہے: جس نے میرے کسی ولی سے دشمنی کی، میں اس کے خلاف اعلانِ جنگ کرتا ہوں۔"</div>
+            <div class="translation english">Narrated by Abu Hurairah (may Allah be pleased with him): The Messenger of Allah (peace be upon him) said that Allah the Almighty said, "Whosoever shows enmity to a friend (Wali) of Mine, I shall declare war upon him..."</div>
+        </div>
+        
+        <div class="hadees-card visible" id="hadees-11">
+            <div class="hadees-number">حدیث نمبر 11</div>
+            <p class="arabic-text">عَنْ أَبِي الدَّرْدَاءِ رَضِيَ اللهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: (( مَا مِنْ شَيْءٍ أَثْقَلُ فِي مِيزَانِ الْمُؤْمِنِ يَوْمَ الْقِيَامَةِ مِنْ حُسْنِ الْخُلُقِ، وَإِنَّ اللهَ يُبْغِضُ الْفَاحِشَ الْبَذِيءَ )).</p>
+            <p class="narrator">رَوَاهُ التِّرْمِذِي</p>
+            <div class="translation-controls">
+                <button class="translation-btn" onclick="toggleTranslation(11, 'urdu')">اردو ترجمہ</button>
+                <button class="translation-btn" onclick="toggleTranslation(11, 'english')">English Translation</button>
+            </div>
+            <div class="translation urdu">حضرت ابو درداء رضی اللہ عنہ سے روایت ہے کہ رسول اللہ صلی اللہ علیہ وسلم نے فرمایا: "قیامت کے دن مومن کے ترازو میں اچھے اخلاق سے زیادہ وزنی کوئی چیز نہیں ہوگی، اور بے شک اللہ تعالیٰ بے حیا اور بدزبان شخص سے نفرت کرتا ہے۔"</div>
+            <div class="translation english">Narrated by Abu Ad-Darda' (may Allah be pleased with him): The Messenger of Allah (peace be upon him) said, "Nothing is heavier on the Scale of a believer on the Day of Resurrection than good character, and Allah hates one who is obscene and shameless."</div>
+        </div>
+
+        <div class="hadees-card visible" id="hadees-12">
+            <div class="hadees-number">حدیث نمبر 12</div>
+            <p class="arabic-text">عَنْ أَبِي أُمَامَةَ رَضِيَ اللهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: (( أَنَا زَعِيمٌ بِبَيْتٍ فِي رَبَضِ الْجَنَّةِ لِمَنْ تَرَكَ الْمِرَاءَ وَإِنْ كَانَ مُحِقًّا، وَبِبَيْتٍ فِي وَسَطِ الْجَنَّةِ لِمَنْ تَرَكَ الْكَذِبَ وَإِنْ كَانَ مَازِحًا، وَبِبَيْتٍ فِي أَعْلَى الْجَنَّةِ لِمَنْ حَسَّنَ خُلُقَهُ )).</p>
+            <p class="narrator">رَوَاهُ أَبُو دَاوُد</p>
+            <div class="translation-controls">
+                <button class="translation-btn" onclick="toggleTranslation(12, 'urdu')">اردو ترجمہ</button>
+                <button class="translation-btn" onclick="toggleTranslation(12, 'english')">English Translation</button>
+            </div>
+            <div class="translation urdu">حضرت ابو امامہ رضی اللہ عنہ سے روایت ہے کہ رسول اللہ صلی اللہ علیہ وسلم نے فرمایا: "میں جنت کے اطراف میں ایک گھر کا ضامن ہوں اس شخص کے لیے جو حق پر ہونے کے باوجود جھگڑا چھوڑ دے، اور جنت کے وسط میں ایک گھر کا ضامن ہوں اس شخص کے لیے جو مذاق میں بھی جھوٹ بولنا چھوڑ دے، اور جنت کے اعلیٰ درجے میں ایک گھر کا ضامن ہوں اس شخص کے لیے جو اپنے اخلاق کو اچھا بنا لے۔"</div>
+            <div class="translation english">Narrated by Abu Umamah (may Allah be pleased with him): The Messenger of Allah (peace be upon him) said, "I guarantee a house in the outskirts of Paradise for one who gives up arguing even if he is in the right, and a house in the middle of Paradise for one who gives up lying even if he is joking, and a house in the highest part of Paradise for one who makes his character good."</div>
+        </div>
+
+        <div class="hadees-card visible" id="hadees-13">
+            <div class="hadees-number">حدیث نمبر 13</div>
+            <p class="arabic-text">عَنْ عَائِشَةَ رَضِيَ اللهُ عَنْهَا قَالَتْ: مَا ضَرَبَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ شَيْئًا قَطُّ بِيَدِهِ، وَلَا امْرَأَةً، وَلَا خَادِمًا؛ إِلَّا أَنْ يُجَاهِدَ فِي سَبِيلِ اللهِ...)).</p>
+            <p class="narrator">رَوَاهُ مُسْلِم</p>
+            <div class="translation-controls">
+                <button class="translation-btn" onclick="toggleTranslation(13, 'urdu')">اردو ترجمہ</button>
+                <button class="translation-btn" onclick="toggleTranslation(13, 'english')">English Translation</button>
+            </div>
+            <div class="translation urdu">حضرت عائشہ رضی اللہ عنہا سے روایت ہے، انہوں نے فرمایا: "رسول اللہ صلی اللہ علیہ وسلم نے کبھی بھی اپنے ہاتھ سے کسی چیز کو نہیں مارا، نہ کسی عورت کو اور نہ کسی خادم کو، سوائے اس کے کہ آپ اللہ کی راہ میں جہاد کر رہے ہوں۔"</div>
+            <div class="translation english">Narrated by 'Aisha (may Allah be pleased with her): She said, "The Messenger of Allah (peace be upon him) never struck anything with his hand, neither a woman nor a servant, except when he was fighting in the cause of Allah..."</div>
+        </div>
+
+        <div class="hadees-card visible" id="hadees-14">
+            <div class="hadees-number">حدیث نمبر 14</div>
+            <p class="arabic-text">عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: (( وَالَّذِي نَفْسِي بِيَدِهِ لَا تَدْخُلُوا الْجَنَّةَ حَتَّى تُؤْمِنُوا وَلَا تُؤْمِنُوا حَتَّى تَحَابُّوا، أَوَلَا أَدُلُّكُمْ عَلَى شَيْءٍ إِذَا فَعَلْتُمُوهُ تَحَابَبْتُمْ؟ أَفْشُوا السَّلَامَ بَيْنَكُمْ )).</p>
+            <p class="narrator">رَوَاهُ ابْنُ مَاجَه</p>
+            <div class="translation-controls">
+                <button class="translation-btn" onclick="toggleTranslation(14, 'urdu')">اردو ترجمہ</button>
+                <button class="translation-btn" onclick="toggleTranslation(14, 'english')">English Translation</button>
+            </div>
+            <div class="translation urdu">حضرت ابوہریرہ رضی اللہ عنہ سے روایت ہے کہ رسول اللہ صلی اللہ علیہ وسلم نے فرمایا: "قسم ہے اس ذات کی جس کے ہاتھ میں میری جان ہے! تم جنت میں داخل نہیں ہو سکتے جب تک ایمان نہ لاؤ، اور تم (کامل) مومن نہیں ہو سکتے جب تک آپس میں محبت نہ کرو۔ کیا میں تمہیں ایسی چیز نہ بتاؤں کہ جب تم اسے کرو تو آپس میں محبت کرنے لگو؟ اپنے درمیان سلام کو عام کرو۔"</div>
+            <div class="translation english">Narrated by Abu Hurairah (may Allah be pleased with him): The Messenger of Allah (peace be upon him) said, "By the One in Whose hand my soul is, you will not enter Paradise until you believe, and you will not believe until you love one another. Shall I not tell you of something that if you do it, you will love one another? Spread the greetings of peace among yourselves."</div>
+        </div>
+
+        <div class="hadees-card visible" id="hadees-15">
+            <div class="hadees-number">حدیث نمبر 15</div>
+            <p class="arabic-text">عَنْ عَبْدِ اللهِ بْنِ مَسْعُودٍ رَضِيَ اللهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: (( لَا يَدْخُلُ الْجَنَّةَ مَنْ كَانَ فِي قَلْبِهِ مِثْقَالُ ذَرَّةٍ مِنْ كِبْرٍ )). فَقَالَ رَجُلٌ: إِنَّ الرَّجُلَ يُحِبُّ أَنْ يَكُونَ ثَوْبُهُ حَسَنًا وَنَعْلُهُ حَسَنَةً؟ قَالَ: (( إِنَّ اللهَ جَمِيلٌ يُحِبُّ الْجَمَالَ، الْكِبْرُ بَطَرُ الْحَقِّ وَغَمْطُ النَّاسِ )).</p>
+            <p class="narrator">رَوَاهُ مُسْلِم</p>
+            <div class="translation-controls">
+                <button class="translation-btn" onclick="toggleTranslation(15, 'urdu')">اردو ترجمہ</button>
+                <button class="translation-btn" onclick="toggleTranslation(15, 'english')">English Translation</button>
+            </div>
+            <div class="translation urdu">حضرت عبداللہ بن مسعود رضی اللہ عنہ سے روایت ہے کہ رسول اللہ صلی اللہ علیہ وسلم نے فرمایا: "وہ شخص جنت میں داخل نہیں ہوگا جس کے دل میں ذرہ برابر بھی تکبر ہوگا۔" ایک شخص نے عرض کیا: "انسان پسند کرتا ہے کہ اس کا لباس اچھا ہو اور اس کا جوتا اچھا ہو (تو کیا یہ بھی تکبر ہے)؟" آپ صلی اللہ علیہ وسلم نے فرمایا: "بے شک اللہ جمیل ہے اور جمال کو پسند کرتا ہے۔ تکبر تو حق کو جھٹلانے اور لوگوں کو حقیر جاننے کا نام ہے۔"</div>
+            <div class="translation english">Narrated by Abdullah bin Mas'ud (may Allah be pleased with him): The Messenger of Allah (peace be upon him) said, "He will not enter Paradise who has an atom's weight of pride in his heart." A man said, "What if a man likes his clothes to be nice and his shoes to be nice?" He said, "Verily, Allah is beautiful and He loves beauty. Pride is to reject the truth and to look down on people."</div>
+        </div>
+
+    </div>
+
+    <script>
+        function toggleTranslation(hadeesNumber, language) {
+            const hadeesCard = document.getElementById('hadees-' + hadeesNumber);
+            const translationDiv = hadeesCard.querySelector('.translation.' + language);
+            const otherLanguage = language === 'urdu' ? 'english' : 'urdu';
+            const otherTranslationDiv = hadeesCard.querySelector('.translation.' + otherLanguage);
+            
+            if (otherTranslationDiv.style.display === 'block') {
+                otherTranslationDiv.style.display = 'none';
+            }
+            translationDiv.style.display = translationDiv.style.display === 'block' ? 'none' : 'block';
+        }
+
+        // Hadith Selection Logic
+        const selectAllBtn = document.getElementById('select-all');
+        const hadithCircles = document.querySelectorAll('.hadith-circle');
+
+        function updateHadithVisibility() {
+            hadithCircles.forEach(circle => {
+                const card = document.getElementById('hadees-' + circle.dataset.id);
+                if (circle.classList.contains('selected')) {
+                    card.classList.add('visible');
+                } else {
+                    card.classList.remove('visible');
+                }
+            });
+        }
+
+        hadithCircles.forEach(circle => {
+            circle.addEventListener('click', () => {
+                circle.classList.toggle('selected');
+                updateHadithVisibility();
+                // Update select all button text and style
+                const allSelected = Array.from(hadithCircles).every(circle => circle.classList.contains('selected'));
+                selectAllBtn.textContent = allSelected ? 'تمام ہٹائیں' : 'تمام منتخب کریں';
+                selectAllBtn.classList.toggle('deselect', !allSelected);
+            });
+        });
+
+        selectAllBtn.addEventListener('click', () => {
+            const allSelected = Array.from(hadithCircles).every(circle => circle.classList.contains('selected'));
+            hadithCircles.forEach(circle => {
+                if (allSelected) {
+                    circle.classList.remove('selected');
+                } else {
+                    circle.classList.add('selected');
+                }
+            });
+            selectAllBtn.textContent = allSelected ? 'تمام منتخب کریں' : 'تمام ہٹائیں';
+            selectAllBtn.classList.toggle('deselect', allSelected);
+            updateHadithVisibility();
+        });
+
+        // Initial Update
+        updateHadithVisibility();
+    </script>
+
+</body>
+</html>
